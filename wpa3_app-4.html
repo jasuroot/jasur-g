@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>WPA3 Shield</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg:      #04080f;
+    --bg2:     #080f1e;
+    --bg3:     #0c1628;
+    --border:  #162035;
+    --cyan:    #00e5ff;
+    --green:   #00e676;
+    --red:     #ff1744;
+    --orange:  #ff6d00;
+    --yellow:  #ffd600;
+    --purple:  #7c4dff;
+    --text:    #c8d8f0;
+    --muted:   #4a6080;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, rgba(0,229,255,.15), rgba(0,229,255,.05));
+    border: 1px solid rgba(0,229,255,.3);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    animation: glow 3s ease infinite;
+  }
+  .logo-text { font-family: 'Share Tech Mono', monospace; font-size: 15px; color: var(--cyan); }
+  .logo-sub  { font-size: 9px; color: var(--muted); letter-spacing: .12em; margin-top: 2px; }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  /* ─── SERVER CONNECT BAR ─── */
+  .connect-bar {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .connect-bar input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--cyan);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    padding: 8px 12px;
+    outline: none;
+  }
+  .connect-bar input:focus { border-color: rgba(0,229,255,.4); }
+  .btn {
+    background: linear-gradient(135deg, #0a3060, rgba(0,229,255,.15));
+    border: 1px solid rgba(0,229,255,.3);
+    border-radius: 6px;
+    color: var(--cyan);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 8px 16px;
+    cursor: pointer;
+    letter-spacing: .05em;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn.green  { border-color: rgba(0,230,118,.3); color: var(--green); background: rgba(0,230,118,.08); }
+  .btn.red    { border-color: rgba(255,23,68,.3);  color: var(--red);   background: rgba(255,23,68,.08); }
+  .btn:disabled { opacity: .4; cursor: default; }
+
+  /* ─── TABS ─── */
+  .tabs {
+    display: flex;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1;
+    min-width: 70px;
+    padding: 11px 8px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .tab.active { color: var(--cyan); border-bottom-color: var(--cyan); background: rgba(0,229,255,.04); }
+  .tab-icon { font-size: 16px; display: block; margin-bottom: 2px; }
+
+  /* ─── CONTENT ─── */
+  .content { padding: 14px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  /* ─── METRIC GRID ─── */
+  .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .metric {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-label { font-size: 10px; color: var(--muted); letter-spacing: .1em; margin-bottom: 6px; }
+  .metric-val   { font-size: 28px; font-weight: 700; font-family: 'Share Tech Mono', monospace; line-height: 1; }
+  .metric-sub   { font-size: 10px; color: var(--muted); margin-top: 4px; }
+  .metric-bg    { position: absolute; right: -10px; top: -10px; font-size: 60px; opacity: .05; }
+
+  /* ─── NETWORK LIST ─── */
+  .net-item {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    background: var(--bg);
+    transition: background .15s;
+    cursor: pointer;
+  }
+  .net-item:active { background: #0c1628; }
+  .net-header   { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .status-led   { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .net-ssid     { font-weight: 700; font-size: 14px; color: #e0eeff; flex: 1; }
+  .net-badge {
+    font-size: 9px; font-weight: 700; padding: 2px 7px;
+    border-radius: 4px; letter-spacing: .08em;
+  }
+  .net-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .net-kv { font-size: 11px; }
+  .net-k  { color: var(--muted); }
+  .net-v  { color: var(--text); font-weight: 500; }
+
+  /* ─── SIGNAL BAR ─── */
+  .sig-bar { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .sig-track { flex: 1; height: 4px; background: #0c1628; border-radius: 2px; overflow: hidden; }
+  .sig-fill  { height: 100%; border-radius: 2px; transition: width .8s ease; }
+  .sig-val   { font-size: 10px; color: var(--muted); font-family: 'Share Tech Mono', monospace; min-width: 55px; }
+
+  /* ─── THREAT ITEMS ─── */
+  .threat-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 8px;
+  }
+  .threat-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .threat-name   { font-weight: 700; font-size: 14px; color: #e0eeff; }
+  .threat-time   { font-size: 10px; color: var(--muted); font-family: 'Share Tech Mono', monospace; }
+  .threat-desc   { font-size: 12px; color: var(--muted); line-height: 1.5; padding: 8px; background: #060c18; border-radius: 6px; }
+  .severity {
+    display: inline-block;
+    font-size: 9px; font-weight: 700;
+    padding: 2px 8px; border-radius: 4px;
+    letter-spacing: .08em;
+  }
+  .sev-critical { background: var(--red);    color: #fff; }
+  .sev-high     { background: var(--orange); color: #fff; }
+  .sev-medium   { background: var(--yellow); color: #000; }
+  .sev-low      { background: var(--green);  color: #000; }
+
+  /* ─── SCORE RING ─── */
+  .score-ring-wrap { display: flex; align-items: center; gap: 20px; }
+  .score-ring      { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
+  .score-ring svg  { transform: rotate(-90deg); }
+  .score-center    { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .score-num       { font-size: 22px; font-weight: 700; font-family: 'Share Tech Mono', monospace; }
+  .score-label     { font-size: 8px; color: var(--muted); }
+  .score-details   { flex: 1; }
+  .score-row       { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .score-row:last-child { border-bottom: none; }
+
+  /* ─── WPA3 FEATURES ─── */
+  .feature-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px;
+    background: var(--bg);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    border: 1px solid var(--border);
+  }
+  .feat-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .feat-name { font-weight: 700; font-size: 13px; color: #e0eeff; }
+  .feat-desc { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+
+  /* ─── LOADING ─── */
+  .loading { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 40px 20px; }
+  .spinner { width: 48px; height: 48px; border: 3px solid var(--border); border-top-color: var(--cyan); border-radius: 50%; animation: spin 1s linear infinite; }
+  .loading-text { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--muted); }
+  .progress-bar { width: 200px; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--cyan); border-radius: 2px; transition: width .3s ease; }
+
+  /* ─── EMPTY STATE ─── */
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .empty-icon { font-size: 40px; margin-bottom: 10px; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+    background: var(--bg3); border: 1px solid; border-radius: 8px;
+    padding: 10px 20px; font-size: 13px; font-weight: 600;
+    z-index: 999; white-space: nowrap;
+    animation: slideUp .3s ease;
+  }
+
+  /* ─── COMPARE TABLE ─── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { background: #060c18; padding: 10px 12px; text-align: left; font-size: 10px; letter-spacing: .1em; color: var(--muted); font-weight: 700; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  .col-wpa3 { color: var(--green); font-weight: 600; }
+  .col-wpa2 { color: var(--yellow); }
+  .col-wpa  { color: var(--red); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes pulse  { 0%,100%{opacity:1} 50%{opacity:.3} }
+  @keyframes glow   { 0%,100%{box-shadow:0 0 8px rgba(0,229,255,.2)} 50%{box-shadow:0 0 20px rgba(0,229,255,.4)} }
+  @keyframes spin   { to{transform:rotate(360deg)} }
+  @keyframes slideUp { from{transform:translateX(-50%) translateY(20px);opacity:0} to{transform:translateX(-50%) translateY(0);opacity:1} }
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🛡</div>
+    <div>
+      <div class="logo-text">WPA3 SHIELD</div>
+      <div class="logo-sub">KORPORATIV XAVFSIZLIK</div>
+    </div>
+  </div>
+  <div id="statusDot" class="status-dot" style="background:var(--muted); box-shadow:none;"></div>
+</div>
+
+<!-- ─── SERVER CONNECT ─── -->
+<div class="connect-bar">
+  <input type="text" id="serverUrl" placeholder="192.168.1.X:5000"
+    value="http://localhost:5000">
+  <button class="btn" id="connectBtn" onclick="connectServer()">ULANISH</button>
+</div>
+
+<!-- ─── TABS ─── -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('overview')" id="tab-overview">
+    <span class="tab-icon">📊</span>ASOSIY
+  </div>
+  <div class="tab" onclick="switchTab('networks')" id="tab-networks">
+    <span class="tab-icon">📡</span>TARMOQLAR
+  </div>
+  <div class="tab" onclick="switchTab('threats')" id="tab-threats">
+    <span class="tab-icon">⚠️</span>TAHDIDLAR
+  </div>
+  <div class="tab" onclick="switchTab('wpa3')" id="tab-wpa3">
+    <span class="tab-icon">🔐</span>WPA3
+  </div>
+</div>
+
+<!-- ─── PAGES ─── -->
+<div class="content">
+
+  <!-- OVERVIEW -->
+  <div class="page active" id="page-overview">
+    <div id="overviewContent">
+      <div class="loading" id="overviewLoading" style="display:none">
+        <div class="spinner"></div>
+        <div class="loading-text">SERVERGA ULANILMOQDA...</div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+
+      <div id="notConnected">
+        <div class="card" style="border-color:rgba(0,229,255,.2); text-align:center; padding:28px;">
+          <div style="font-size:40px; margin-bottom:12px;">🔌</div>
+          <div style="font-weight:700; color:var(--cyan); margin-bottom:8px;">Serverga ulanish kerak</div>
+          <div style="font-size:12px; color:var(--muted); line-height:1.6;">
+            Windows kompyuterda <code style="color:var(--cyan);">python wpa3_backend.py</code>
+            ni ishga tushiring, so'ng IP manzilni kiriting va "ULANISH" tugmasini bosing
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">TEZKOR YO'RIQNOMA</div>
+          <div style="font-size:12px; color:var(--muted); line-height:2;">
+            <div>1️⃣ Windows'da CMD ni <strong style="color:var(--cyan);">Administrator</strong> sifatida oching</div>
+            <div>2️⃣ <code style="color:var(--green);">pip install flask flask-cors</code></div>
+            <div>3️⃣ <code style="color:var(--green);">python wpa3_backend.py</code></div>
+            <div>4️⃣ Ko'rsatilgan IP manzilni yuqoriga kiriting</div>
+            <div>5️⃣ "ULANISH" tugmasini bosing ✅</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="dashboardData" style="display:none">
+        <div class="metrics">
+          <div class="metric" style="border-color:rgba(0,229,255,.15)">
+            <div class="metric-label">TARMOQLAR</div>
+            <div class="metric-val" id="mTotal" style="color:var(--cyan)">—</div>
+            <div class="metric-sub" id="mSecure">—</div>
+            <div class="metric-bg">📡</div>
+          </div>
+          <div class="metric" style="border-color:rgba(0,230,118,.15)">
+            <div class="metric-label">TAHDIDLAR</div>
+            <div class="metric-val" id="mThreats" style="color:var(--red)">—</div>
+            <div class="metric-sub" id="mThreatsSub">aniqlandi</div>
+            <div class="metric-bg">⚠️</div>
+          </div>
+          <div class="metric" style="border-color:rgba(0,230,118,.15)">
+            <div class="metric-label">WPA3 TARMOQ</div>
+            <div class="metric-val" id="mWpa3" style="color:var(--green)">—</div>
+            <div class="metric-sub">xavfsiz protokol</div>
+            <div class="metric-bg">🛡</div>
+          </div>
+          <div class="metric" style="border-color:rgba(255,109,0,.15)">
+            <div class="metric-label">XAVFLI</div>
+            <div class="metric-val" id="mDanger" style="color:var(--orange)">—</div>
+            <div class="metric-sub">e'tibor talab</div>
+            <div class="metric-bg">🔓</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">ULANGAN TARMOQ</div>
+          <div id="connectedInfo">Yuklanmoqda...</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">XAVFSIZLIK BAHOSI</div>
+          <div id="securityScore"></div>
+        </div>
+
+        <button class="btn" style="width:100%; padding:12px; font-size:14px;" onclick="fullScan()">
+          🔍 TO'LIQ SKAN BOSHLASH
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NETWORKS -->
+  <div class="page" id="page-networks">
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <button class="btn" style="flex:1" onclick="fullScan()">🔄 YANGILASH</button>
+      <select id="filterSel" onchange="filterNetworks()" style="background:var(--bg2); border:1px solid var(--border); border-radius:6px; color:var(--cyan); padding:8px; font-family:'Rajdhani',sans-serif; font-size:12px;">
+        <option value="all">Hammasi</option>
+        <option value="wpa3">Faqat WPA3</option>
+        <option value="danger">Xavflilar</option>
+      </select>
+    </div>
+    <div id="networksList">
+      <div class="empty"><div class="empty-icon">📡</div>Tarmoqlar yuklanmagan</div>
+    </div>
+  </div>
+
+  <!-- THREATS -->
+  <div class="page" id="page-threats">
+    <div id="threatsList">
+      <div class="empty"><div class="empty-icon">✅</div>Tahdidlar aniqlanmagan</div>
+    </div>
+  </div>
+
+  <!-- WPA3 INFO -->
+  <div class="page" id="page-wpa3">
+    <div class="card" style="border-color:rgba(0,229,255,.15); background:linear-gradient(135deg,rgba(0,229,255,.05),rgba(124,77,255,.05));">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <div style="font-size:32px;">🛡</div>
+        <div>
+          <div style="font-family:'Share Tech Mono',monospace; font-size:14px; color:var(--cyan);">WPA3 PROTOKOLI</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:3px;">IEEE 802.11i — eng zamonaviy standart</div>
+        </div>
+      </div>
+      <div style="font-size:12px; color:var(--muted); line-height:1.7;">
+        Wi-Fi Protected Access 3 — 2018 yilda Wi-Fi Alliance tomonidan taqdim etilgan. Lug'at hujumlari, deauth hujumlari va PMKID hujumlaridan himoyalaydi.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">ASOSIY XUSUSIYATLAR</div>
+      <div class="feature-item">
+        <div class="feat-icon" style="background:rgba(0,229,255,.1); color:var(--cyan);">🔑</div>
+        <div>
+          <div class="feat-name">SAE (Dragonfly Handshake)</div>
+          <div class="feat-desc">Simultaneous Authentication of Equals — lug'at hujumlariga qarshi himoya. Har bir sessiyada yangi kalit.</div>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feat-icon" style="background:rgba(0,230,118,.1); color:var(--green);">🛡</div>
+        <div>
+          <div class="feat-name">PMF — 802.11w</div>
+          <div class="feat-desc">Protected Management Frames — deauth va disassoc hujumlaridan himoyalaydi.</div>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feat-icon" style="background:rgba(124,77,255,.1); color:var(--purple);">🔐</div>
+        <div>
+          <div class="feat-name">192-bit Enterprise Suite</div>
+          <div class="feat-desc">CNSA Suite kriptografiya — harbiy darajadagi xavfsizlik.</div>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feat-icon" style="background:rgba(255,214,0,.1); color:var(--yellow);">🔓</div>
+        <div>
+          <div class="feat-name">OWE (Opportunistic Wireless)</div>
+          <div class="feat-desc">Ochiq tarmoqlarda ham shifrlash — parolsiz, lekin xavfsiz.</div>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feat-icon" style="background:rgba(255,109,0,.1); color:var(--orange);">⚡</div>
+        <div>
+          <div class="feat-name">Forward Secrecy</div>
+          <div class="feat-desc">Har sessiyada mustaqil kalit — o'tgan sessiyalar hech qachon ochilmaydi.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">WPA VERSIYALARI TAQQOSLASH</div>
+      <div class="table-wrap">
+        <table>
+          <tr>
+            <th>Xususiyat</th>
+            <th class="col-wpa">WPA</th>
+            <th class="col-wpa2">WPA2</th>
+            <th class="col-wpa3">WPA3</th>
+          </tr>
+          <tr>
+            <td>Shifrlash</td>
+            <td class="col-wpa">TKIP</td>
+            <td class="col-wpa2">AES</td>
+            <td class="col-wpa3">AES-256-GCM</td>
+          </tr>
+          <tr>
+            <td>Handshake</td>
+            <td class="col-wpa">4-way</td>
+            <td class="col-wpa2">4-way</td>
+            <td class="col-wpa3">SAE</td>
+          </tr>
+          <tr>
+            <td>PMF</td>
+            <td class="col-wpa">❌</td>
+            <td class="col-wpa2">Ixtiyoriy</td>
+            <td class="col-wpa3">✅ Majburiy</td>
+          </tr>
+          <tr>
+            <td>Lug'at hujumi</td>
+            <td class="col-wpa">❌ Zaif</td>
+            <td class="col-wpa2">⚠ Xavfli</td>
+            <td class="col-wpa3">✅ Himoyalangan</td>
+          </tr>
+          <tr>
+            <td>Forward Secrecy</td>
+            <td class="col-wpa">❌</td>
+            <td class="col-wpa2">❌</td>
+            <td class="col-wpa3">✅</td>
+          </tr>
+          <tr>
+            <td>Ochiq tarmoq</td>
+            <td class="col-wpa">—</td>
+            <td class="col-wpa2">—</td>
+            <td class="col-wpa3">✅ OWE</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<script>
+// ─── State ─────────────────────────────────────────────────────────────────
+let serverUrl    = 'http://localhost:5000';
+let connected    = false;
+let allNetworks  = [];
+let allThreats   = [];
+
+// ─── Tab switcher ──────────────────────────────────────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  document.getElementById('page-' + id).classList.add('active');
+}
+
+// ─── Toast ─────────────────────────────────────────────────────────────────
+function toast(msg, color='var(--cyan)') {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.style.color       = color;
+  el.style.borderColor = color + '44';
+  el.textContent       = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ─── Connect to server ─────────────────────────────────────────────────────
+async function connectServer() {
+  const inp = document.getElementById('serverUrl').value.trim();
+  serverUrl = inp.startsWith('http') ? inp : 'http://' + inp;
+
+  const btn = document.getElementById('connectBtn');
+  btn.disabled    = true;
+  btn.textContent = '...';
+
+  try {
+    const res  = await fetch(serverUrl + '/', { signal: AbortSignal.timeout(5000) });
+    const data = await res.json();
+
+    if (data.status === 'running') {
+      connected = true;
+      document.getElementById('statusDot').style.cssText =
+        'background:var(--green); box-shadow:0 0 8px var(--green); animation:pulse 2s infinite;';
+      btn.style.borderColor = 'rgba(0,230,118,.4)';
+      btn.style.color       = 'var(--green)';
+      btn.textContent       = '✓ ULANDI';
+      toast('✅ Server bilan bog\'landi!', 'var(--green)');
+      await loadDashboard();
+    }
+  } catch (e) {
+    btn.disabled    = false;
+    btn.textContent = 'ULANISH';
+    toast('❌ Server topilmadi — IP ni tekshiring', 'var(--red)');
+  }
+}
+
+// ─── Load dashboard data ───────────────────────────────────────────────────
+async function loadDashboard() {
+  document.getElementById('notConnected').style.display   = 'none';
+  document.getElementById('overviewLoading').style.display = 'flex';
+  animateProgress();
+
+  try {
+    const [scanRes, connRes] = await Promise.all([
+      fetch(serverUrl + '/api/scan').then(r => r.json()),
+      fetch(serverUrl + '/api/connected').then(r => r.json())
+    ]);
+
+    allNetworks = scanRes.networks || [];
+    allThreats  = [];
+
+    // Collect threats
+    const threatRes = await fetch(serverUrl + '/api/threats').then(r => r.json());
+    allThreats = threatRes.threats || [];
+
+    document.getElementById('overviewLoading').style.display = 'none';
+    document.getElementById('dashboardData').style.display   = 'block';
+
+    // Fill metrics
+    document.getElementById('mTotal').textContent   = scanRes.total || 0;
+    document.getElementById('mSecure').textContent  = (scanRes.summary?.secure || 0) + ' xavfsiz';
+    document.getElementById('mThreats').textContent = allThreats.length;
+    document.getElementById('mWpa3').textContent    = scanRes.summary?.wpa3 || 0;
+    document.getElementById('mDanger').textContent  = scanRes.summary?.danger || 0;
+
+    renderConnected(connRes.connected_network);
+    renderSecurityScore(allNetworks);
+    renderNetworks();
+    renderThreats();
+
+  } catch (e) {
+    document.getElementById('overviewLoading').style.display = 'none';
+    document.getElementById('notConnected').style.display    = 'block';
+    toast('⚠️ Ma\'lumot yuklashda xato', 'var(--orange)');
+  }
+}
+
+function animateProgress() {
+  let p = 0;
+  const fill = document.getElementById('progressFill');
+  const iv = setInterval(() => {
+    p += Math.random() * 12 + 4;
+    if (p > 95) { clearInterval(iv); }
+    if (fill) fill.style.width = Math.min(p, 95) + '%';
+  }, 150);
+}
+
+// ─── Full scan ─────────────────────────────────────────────────────────────
+async function fullScan() {
+  if (!connected) { toast('❌ Avval serverga ulaning', 'var(--red)'); return; }
+  toast('🔍 Skanlanmoqda...', 'var(--cyan)');
+  try {
+    const res  = await fetch(serverUrl + '/api/scan?force=true').then(r => r.json());
+    allNetworks = res.networks || [];
+    const tRes = await fetch(serverUrl + '/api/threats').then(r => r.json());
+    allThreats  = tRes.threats || [];
+
+    document.getElementById('mTotal').textContent   = res.total || 0;
+    document.getElementById('mSecure').textContent  = (res.summary?.secure || 0) + ' xavfsiz';
+    document.getElementById('mThreats').textContent = allThreats.length;
+    document.getElementById('mWpa3').textContent    = res.summary?.wpa3 || 0;
+    document.getElementById('mDanger').textContent  = res.summary?.danger || 0;
+
+    renderSecurityScore(allNetworks);
+    renderNetworks();
+    renderThreats();
+    toast(`✅ Skan tugadi — ${res.total} tarmoq`, 'var(--green)');
+  } catch(e) {
+    toast('❌ Skan xatosi', 'var(--red)');
+  }
+}
+
+// ─── Render connected network ──────────────────────────────────────────────
+function renderConnected(info) {
+  const el = document.getElementById('connectedInfo');
+  if (!info || info.error || !info.ssid) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:12px;">Wi-Fi ga ulanilmagan yoki ma\'lumot yo\'q</div>';
+    return;
+  }
+  const sec  = info.security_level || {};
+  const auth = info.authentication || '—';
+  const clr  = sec.score >= 80 ? 'var(--green)' : sec.score >= 50 ? 'var(--yellow)' : 'var(--red)';
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div style="width:10px;height:10px;border-radius:50%;background:${clr};box-shadow:0 0 8px ${clr};flex-shrink:0;"></div>
+      <div style="font-weight:700;font-size:15px;color:#e0eeff;">${info.ssid}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;">
+      <div><span style="color:var(--muted);">Protokol: </span><span style="color:var(--cyan);font-weight:600;">${auth}</span></div>
+      <div><span style="color:var(--muted);">Shifrlash: </span><span style="color:var(--text);">${info.encryption || '—'}</span></div>
+      <div><span style="color:var(--muted);">Signal: </span><span style="color:var(--text);">${info.signal || 0}%</span></div>
+      <div><span style="color:var(--muted);">Skor: </span><span style="color:${clr};font-weight:700;">${sec.score ?? '—'}/100</span></div>
+    </div>
+    ${sec.issues?.length ? `<div style="margin-top:8px;padding:8px;background:#060c18;border-radius:6px;font-size:11px;color:var(--orange);">⚠️ ${sec.issues[0]}</div>` : ''}
+  `;
+}
+
+// ─── Security score ring ───────────────────────────────────────────────────
+function renderSecurityScore(networks) {
+  const el     = document.getElementById('securityScore');
+  const scores = networks.map(n => n.security_level?.score ?? 50);
+  const avg    = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : 0;
+  const r      = 32, circ = 2*Math.PI*r;
+  const offset = circ - (avg/100)*circ;
+  const clr    = avg>=80 ? 'var(--green)' : avg>=50 ? 'var(--yellow)' : 'var(--red)';
+  const wpa3n  = networks.filter(n => (n.authentication||'').toUpperCase().includes('WPA3')).length;
+  const wpa2n  = networks.filter(n => (n.authentication||'').toUpperCase().includes('WPA2')).length;
+  const openn  = networks.filter(n => (n.authentication||'').toUpperCase().includes('OPEN')).length;
+
+  el.innerHTML = `
+    <div class="score-ring-wrap">
+      <div class="score-ring">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="${r}" fill="none" stroke="var(--border)" stroke-width="7"/>
+          <circle cx="40" cy="40" r="${r}" fill="none" stroke="${clr}"
+            stroke-width="7" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"
+            stroke-linecap="round"/>
+        </svg>
+        <div class="score-center">
+          <div class="score-num" style="color:${clr}">${avg}</div>
+          <div class="score-label">/ 100</div>
+        </div>
+      </div>
+      <div class="score-details" style="flex:1">
+        <div class="score-row"><span>WPA3 tarmoqlar</span><span style="color:var(--green);font-weight:700">${wpa3n}</span></div>
+        <div class="score-row"><span>WPA2 tarmoqlar</span><span style="color:var(--yellow);font-weight:700">${wpa2n}</span></div>
+        <div class="score-row"><span>Ochiq tarmoqlar</span><span style="color:var(--red);font-weight:700">${openn}</span></div>
+        <div class="score-row"><span>O'rtacha skor</span><span style="color:${clr};font-weight:700">${avg}/100</span></div>
+      </div>
+    </div>
+  `;
+}
+
+// ─── Render networks ───────────────────────────────────────────────────────
+function renderNetworks(filter='all') {
+  const el  = document.getElementById('networksList');
+  const SEC = { secure:'var(--green)', warning:'var(--yellow)', danger:'var(--orange)', threat:'var(--red)' };
+  const LBL = { secure:'XAVFSIZ', warning:'OGOHLANTIRISH', danger:'XAVFLI', threat:'TAHDID' };
+
+  let nets = allNetworks;
+  if (filter === 'wpa3')   nets = nets.filter(n => (n.authentication||'').toUpperCase().includes('WPA3'));
+  if (filter === 'danger') nets = nets.filter(n => ['danger','threat'].includes(n.status));
+
+  if (!nets.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📡</div>' +
+      (allNetworks.length ? 'Filtrga mos tarmoq yo\'q' : 'Tarmoqlar yuklanmagan') + '</div>';
+    return;
+  }
+
+  el.innerHTML = nets.map(net => {
+    const auth  = net.authentication || 'NOMA\'LUM';
+    const enc   = net.encryption || '—';
+    const pct   = net.signal_percent || 50;
+    const dbm   = net.signal_dbm || -70;
+    const sc    = net.security_level || {};
+    const clr   = SEC[net.status] || 'var(--muted)';
+    const lbl   = LBL[net.status] || net.status;
+    const sigClr = pct > 66 ? 'var(--green)' : pct > 33 ? 'var(--yellow)' : 'var(--red)';
+
+    return `
+    <div class="net-item">
+      <div class="net-header">
+        <div class="status-led" style="background:${clr}; box-shadow:0 0 6px ${clr}88;"></div>
+        <div class="net-ssid">${net.ssid || 'Noma\'lum'}</div>
+        <span class="net-badge" style="background:${clr}22; color:${clr}; border:1px solid ${clr}44;">${lbl}</span>
+      </div>
+      <div class="net-detail">
+        <div class="net-kv"><span class="net-k">Protokol: </span><span class="net-v" style="color:${auth.includes('WPA3')?'var(--green)':auth.includes('WPA2')?'var(--yellow)':'var(--red)'}">${auth}</span></div>
+        <div class="net-kv"><span class="net-k">Shifrlash: </span><span class="net-v">${enc}</span></div>
+        <div class="net-kv"><span class="net-k">BSSID: </span><span class="net-v" style="font-family:'Share Tech Mono',monospace;font-size:10px">${net.bssid || '—'}</span></div>
+        <div class="net-kv"><span class="net-k">Skor: </span><span class="net-v" style="color:${clr}">${sc.score ?? '?'}/100</span></div>
+      </div>
+      <div class="sig-bar">
+        <div class="sig-track"><div class="sig-fill" style="width:${pct}%; background:${sigClr}"></div></div>
+        <div class="sig-val">${dbm} dBm</div>
+      </div>
+      ${sc.issues?.length ? `<div style="margin-top:8px;padding:6px 10px;background:#060c18;border-radius:6px;font-size:11px;color:var(--orange);">⚠️ ${sc.issues[0]}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function filterNetworks() {
+  renderNetworks(document.getElementById('filterSel').value);
+}
+
+// ─── Render threats ────────────────────────────────────────────────────────
+function renderThreats() {
+  const el   = document.getElementById('threatsList');
+  const SCLR = { critical:'var(--red)', high:'var(--orange)', medium:'var(--yellow)', low:'var(--green)' };
+
+  if (!allThreats.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">✅</div>Hozircha tahdid aniqlanmagan</div>';
+    return;
+  }
+
+  el.innerHTML = allThreats.map(t => {
+    const clr = SCLR[t.severity] || 'var(--muted)';
+    return `
+    <div class="threat-item" style="border-left:3px solid ${clr}">
+      <div class="threat-header">
+        <div>
+          <div class="threat-name">${t.type}</div>
+          <div class="threat-time">⏱ ${t.time} · 🎯 ${t.target}</div>
+        </div>
+        <span class="severity sev-${t.severity}">${t.severity.toUpperCase()}</span>
+      </div>
+      <div class="threat-desc">${t.description}</div>
+      ${t.blocked
+        ? '<div style="margin-top:8px;font-size:11px;color:var(--green);font-weight:600;">✅ BLOKLANDI</div>'
+        : '<div style="margin-top:8px;font-size:11px;color:var(--red);font-weight:600;">⚠️ FAOL — Choralar ko\'ring!</div>'}
+    </div>`;
+  }).join('');
+}
+
+// ─── Auto-refresh every 60s ────────────────────────────────────────────────
+setInterval(() => {
+  if (connected) fullScan();
+}, 60000);
+</script>
+</body>
+</html>
